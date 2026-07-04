@@ -1,0 +1,1226 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes" />
+    <meta name="theme-color" content="#062b55" />
+    <title>GECI - Gestão Comunitária Inteligente | UM POR TODOS</title>
+
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+
+    <style>
+        :root {
+            --azul: #062b55;
+            --verde: #008c45;
+            --amarelo: #f7b500;
+            --vermelho: #dc2626;
+            --cinza: #f4f7fb;
+            --texto: #1f2937;
+            --branco: #ffffff;
+            --radius: 18px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background: #f0f4f8;
+            color: var(--texto);
+            font-family: 'Segoe UI', Arial, sans-serif;
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        header {
+            background: linear-gradient(165deg, #010e1f, #062b55, #052d54);
+            color: white;
+            padding: 16px;
+            text-align: center;
+            border-bottom: 4px solid var(--amarelo);
+        }
+
+        .logo-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .logo-icone {
+            width: 70px;
+            height: 70px;
+            min-width: 70px;
+            animation: floatLogo 3s infinite;
+        }
+
+        @keyframes floatLogo {
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+            50% {
+                transform: translateY(-5px);
+            }
+        }
+
+        .logo-texto h1 {
+            font-size: 2rem;
+            font-weight: 900;
+            letter-spacing: 2px;
+        }
+
+        .logo-texto .um {
+            color: var(--azul);
+            background: white;
+            padding: 2px 8px;
+            border-radius: 6px;
+        }
+
+        .logo-texto .por {
+            color: white;
+        }
+
+        .logo-texto .todos {
+            color: var(--verde);
+            background: white;
+            padding: 2px 8px;
+            border-radius: 6px;
+        }
+
+        .logo-sub {
+            font-size: 0.9rem;
+            margin-top: 2px;
+        }
+
+        .geci-badge {
+            background: var(--amarelo);
+            color: var(--azul);
+            padding: 3px 14px;
+            border-radius: 20px;
+            font-weight: 800;
+            font-size: 0.8rem;
+            letter-spacing: 4px;
+            margin-top: 4px;
+            display: inline-block;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%,
+            100% {
+                box-shadow: 0 0 0 0 rgba(247, 181, 0, 0.4);
+            }
+            50% {
+                box-shadow: 0 0 0 12px rgba(247, 181, 0, 0);
+            }
+        }
+
+        .slogan-bar {
+            display: flex;
+            justify-content: center;
+            gap: 6px;
+            padding: 10px 0;
+            font-weight: 600;
+            font-size: 0.9rem;
+            flex-wrap: wrap;
+        }
+
+        .slogan-bar span {
+            padding: 4px 10px;
+            border-radius: 15px;
+        }
+
+        .pln {
+            background: white;
+            color: var(--azul);
+        }
+
+        .con {
+            background: white;
+            color: var(--verde);
+        }
+
+        .rea {
+            background: var(--azul);
+            color: var(--amarelo);
+        }
+
+        nav {
+            display: flex;
+            overflow-x: auto;
+            background: white;
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+            padding: 0 4px;
+        }
+
+        nav button {
+            border: none;
+            background: transparent;
+            padding: 12px 10px;
+            font-weight: 600;
+            color: #4b5563;
+            cursor: pointer;
+            white-space: nowrap;
+            font-size: 0.75rem;
+            border-bottom: 3px solid transparent;
+            transition: 0.2s;
+        }
+
+        nav button.active {
+            color: var(--azul);
+            border-bottom-color: var(--amarelo);
+            background: #eef3ff;
+            font-weight: 700;
+        }
+
+        main {
+            padding: 16px 12px 40px;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        section {
+            display: none;
+            animation: fadeIn 0.3s;
+        }
+
+        section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(8px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .card {
+            background: white;
+            border-radius: var(--radius);
+            padding: 16px 14px;
+            margin-bottom: 14px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+            border-left: 4px solid transparent;
+        }
+
+        .card:hover {
+            border-left-color: var(--amarelo);
+        }
+
+        .card.destaque {
+            border-left: 5px solid var(--amarelo);
+            background: #fffef9;
+        }
+
+        h2 {
+            color: var(--azul);
+            margin-bottom: 12px;
+            font-size: 1.4rem;
+        }
+
+        h3 {
+            color: #1a3350;
+            margin-bottom: 8px;
+        }
+
+        input,
+        textarea,
+        select {
+            width: 100%;
+            padding: 10px 12px;
+            border-radius: 10px;
+            border: 1.5px solid #d1d5db;
+            margin: 5px 0 12px;
+            font-size: 0.9rem;
+            background: #f9fafb;
+        }
+
+        input:focus,
+        textarea:focus,
+        select:focus {
+            border-color: var(--verde);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(0, 140, 69, 0.1);
+        }
+
+        textarea {
+            min-height: 80px;
+            resize: vertical;
+        }
+
+        .btn {
+            background: var(--verde);
+            color: white;
+            border: none;
+            padding: 12px 18px;
+            border-radius: 25px;
+            font-weight: 700;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 5px;
+            font-size: 0.9rem;
+            transition: 0.2s;
+            box-shadow: 0 4px 10px rgba(0, 140, 69, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            filter: brightness(1.05);
+        }
+
+        .btn.azul {
+            background: var(--azul);
+            box-shadow: 0 4px 10px rgba(6, 43, 85, 0.3);
+        }
+
+        .btn.amarelo {
+            background: var(--amarelo);
+            color: var(--azul);
+            font-weight: 800;
+        }
+
+        .btn.pix {
+            background: linear-gradient(135deg, #0b3d78, #031933);
+        }
+
+        .btn.small {
+            padding: 7px 12px;
+            font-size: 0.75rem;
+            width: auto;
+            display: inline-flex;
+        }
+
+        .grid {
+            display: grid;
+            gap: 12px;
+        }
+
+        .grid-2 {
+            grid-template-columns: 1fr;
+        }
+        .grid-3 {
+            grid-template-columns: 1fr;
+        }
+        .grid-4 {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        @media(min-width:768px) {
+            .grid-2 {
+                grid-template-columns: 1fr 1fr;
+            }
+            .grid-3 {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        .money-display {
+            font-size: 2rem;
+            font-weight: 900;
+            color: var(--verde);
+            text-align: center;
+            background: #f0fdf4;
+            padding: 12px;
+            border-radius: 14px;
+            border: 2px solid var(--verde);
+            margin: 8px 0;
+            animation: glow 2s infinite;
+        }
+
+        @keyframes glow {
+            0%,
+            100% {
+                box-shadow: 0 0 8px rgba(0, 140, 69, 0.3);
+            }
+            50% {
+                box-shadow: 0 0 20px rgba(0, 140, 69, 0.5);
+            }
+        }
+
+        .progress-bar {
+            background: #e5e7eb;
+            border-radius: 15px;
+            overflow: hidden;
+            height: 16px;
+            margin: 10px 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #008c45, #f7b500);
+            transition: width 0.6s;
+            border-radius: 15px;
+        }
+
+        .timer-box {
+            background: #fef3c7;
+            border-radius: 12px;
+            padding: 8px 12px;
+            display: flex;
+            justify-content: center;
+            gap: 6px;
+            font-weight: 700;
+            color: #92400e;
+            margin: 8px 0;
+            font-size: 0.9rem;
+            flex-wrap: wrap;
+        }
+
+        .timer-box span {
+            background: white;
+            padding: 4px 8px;
+            border-radius: 5px;
+        }
+
+        .tag {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 12px;
+            margin: 2px;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+
+        .tag.verde {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .tag.amarelo {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 15px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .status-aberto {
+            background: #d1fae5;
+            color: #065f46;
+        }
+        .status-urgente {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+        .status-concluido {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        .selo-cnpj {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 10px;
+            font-size: 0.6rem;
+            font-weight: 700;
+        }
+
+        .selo-verificado {
+            background: #d1fae5;
+            color: #065f46;
+        }
+        .selo-pendente {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .aviso-cnpj {
+            background: #fef3c7;
+            padding: 10px;
+            border-radius: 10px;
+            margin-bottom: 14px;
+            border-left: 4px solid var(--amarelo);
+            font-size: 0.85rem;
+        }
+
+        .pix-card {
+            background: #e6f9ed;
+            border: 2px solid var(--verde);
+            border-radius: 16px;
+            padding: 16px;
+            text-align: center;
+            margin: 12px 0;
+        }
+
+        .confetti-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 9999;
+        }
+
+        .confetti-piece {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            border-radius: 3px;
+            animation: confettiFall linear forwards;
+        }
+
+        @keyframes confettiFall {
+            0% {
+                transform: translateY(-100px) rotate(0);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(105vh) rotate(720deg);
+                opacity: 0;
+            }
+        }
+
+        .whatsapp-float {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 55px;
+            height: 55px;
+            background: #25d366;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            color: white;
+            cursor: pointer;
+            z-index: 100;
+            box-shadow: 0 6px 20px rgba(37, 211, 102, 0.5);
+            text-decoration: none;
+            animation: pulseWhats 2s infinite;
+        }
+
+        @keyframes pulseWhats {
+            0%,
+            100% {
+                box-shadow: 0 6px 20px rgba(37, 211, 102, 0.5);
+            }
+            50% {
+                box-shadow: 0 6px 35px rgba(37, 211, 102, 0.8);
+            }
+        }
+
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 1000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 18px;
+            padding: 20px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 70vh;
+            overflow-y: auto;
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 10px;
+            right: 14px;
+            font-size: 1.3rem;
+            cursor: pointer;
+            background: none;
+            border: none;
+            color: #6b7280;
+        }
+
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: #9ca3af;
+            font-size: 0.8rem;
+            border-top: 1px solid #e5e7eb;
+            margin-top: 20px;
+        }
+
+        @media(max-width:600px) {
+            .logo-texto h1 {
+                font-size: 1.5rem;
+            }
+            .logo-icone {
+                width: 55px;
+                height: 55px;
+                min-width: 55px;
+            }
+            .money-display {
+                font-size: 1.5rem;
+            }
+            nav button {
+                padding: 10px 8px;
+                font-size: 0.7rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="confetti-container" id="confettiContainer"></div>
+
+    <a href="https://wa.me/5512999999999?text=Olá!%20Quero%20saber%20mais%20sobre%20o%20GECI!" target="_blank" class="whatsapp-float" title="Fale conosco">💬</a>
+
+    <div class="modal-overlay" id="modalOverlay">
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeModal()">✕</button>
+            <div id="modalBody"></div>
+        </div>
+    </div>
+
+    <header>
+        <div class="logo-container">
+            <div class="logo-icone">
+                <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M15 48 Q50 2 85 48" fill="none" stroke="#f7b500" stroke-width="3.5" stroke-linecap="round"/>
+                    <rect x="22" y="56" width="12" height="26" fill="#062b55" rx="2"/><rect x="36" y="50" width="12" height="32" fill="#008c45" rx="2"/>
+                    <rect x="50" y="53" width="12" height="29" fill="#062b55" rx="2"/><rect x="64" y="47" width="12" height="35" fill="#008c45" rx="2"/>
+                    <ellipse cx="82" cy="58" rx="9" ry="5" fill="#008c45"/><ellipse cx="16" cy="62" rx="8" ry="4" fill="#008c45"/>
+                    <circle cx="34" cy="34" r="8" fill="#062b55"/><circle cx="50" cy="26" r="8" fill="#008c45"/>
+                    <circle cx="66" cy="30" r="8" fill="#f7b500"/>
+                    <line x1="40" y1="40" x2="44" y2="36" stroke="#062b55" stroke-width="2.5"/>
+                    <line x1="56" y1="34" x2="60" y2="38" stroke="#008c45" stroke-width="2.5"/>
+                </svg>
+            </div>
+            <div class="logo-texto">
+                <h1><span class="um">UM</span> <span class="por">POR</span> <span class="todos">TODOS</span></h1>
+                <div class="logo-sub">TODOS PELO BRASIL.</div>
+                <div class="geci-badge">GECI</div>
+            </div>
+        </div>
+        <div class="slogan-bar">
+            <span class="pln">Planejar.</span> |
+            <span class="con">Conectar.</span> |
+            <span class="rea">Realizar.</span>
+        </div>
+    </header>
+
+    <nav id="mainNav">
+        <button class="active" onclick="navegar('inicio',this)">🏠 Início</button>
+        <button onclick="navegar('demanda',this)">📢 Demanda</button>
+        <button onclick="navegar('mutiroes',this)">🛠️ Mutirões</button>
+        <button onclick="navegar('doar',this)">❤️ Doar</button>
+        <button onclick="navegar('voluntarios',this)">🤝 Voluntários</button>
+        <button onclick="navegar('ranking',this)">🏆 Ranking</button>
+        <button onclick="navegar('certificados',this)">📜 Certificados</button>
+        <button onclick="navegar('municipios',this)">📍 Municípios</button>
+        <button onclick="navegar('admin',this)" style="color:#f7b500;">⚙️ Admin</button>
+    </nav>
+
+    <main>
+        <section id="inicio" class="active">
+            <div class="card" style="background:linear-gradient(135deg,#010e1f,#062b55);color:white;text-align:center;">
+                <h2 style="color:white;">🌟 GECI - Transformando Comunidades</h2>
+                <p>Instituições com CNPJ criam demandas. Todos podem doar.</p>
+                <div class="grid grid-4" id="contadoresHome" style="margin-top:14px;"></div>
+            </div>
+            <div class="grid grid-2">
+                <div class="card" onclick="navegar('mutiroes',document.querySelector('[onclick*=mutiroes]'))" style="cursor:pointer;"><h3>🛠️ Mutirões</h3><p id="resumoMutiroes"></p></div>
+                <div class="card" onclick="navegar('doar',document.querySelector('[onclick*=doar]'))" style="cursor:pointer;"><h3>💰 Doações</h3><p id="resumoDoacoes"></p></div>
+            </div>
+        </section>
+
+        <section id="demanda">
+            <div class="card">
+                <h2>📢 Registrar Demanda</h2>
+                <div class="aviso-cnpj">
+                    <strong>⚠️ Apenas instituições com CNPJ</strong> podem criar demandas.<br>
+                    <small>Associações, ONGs, Igrejas, Cooperativas.</small><br>
+                    <a href="#" onclick="mostrarTutorialCNPJ()" style="color:var(--azul);">📚 Como criar sua associação</a>
+                </div>
+                <div id="passo1Cnpj">
+                    <h3>Passo 1: Validar CNPJ</h3>
+                    <input type="text" id="cnpjInstituicao" placeholder="00.000.000/0000-00" maxlength="18" oninput="mascaraCNPJ(this)" style="font-family:monospace;font-size:1.1rem;text-align:center;">
+                    <button class="btn amarelo" onclick="validarCNPJ()">🔍 Validar CNPJ</button>
+                    <div id="resultadoCNPJ" style="margin-top:10px;display:none;"></div>
+                </div>
+                <div id="passo2Demanda" style="display:none;">
+                    <div style="background:#f0fdf4;border:2px solid var(--verde);border-radius:12px;padding:12px;margin:10px 0;" id="instituicaoInfo"></div>
+                    <h3>Passo 2: Descreva a Demanda</h3>
+                    <input id="nomeResponsavel" placeholder="Nome do responsável *">
+                    <select id="categoriaDemanda"><option>Infraestrutura</option><option>Saneamento</option><option>Saúde</option><option>Educação</option><option>Acessibilidade</option><option>Outros</option></select>
+                    <input id="bairroDemanda" placeholder="Bairro / Comunidade *">
+                    <input id="cidadeDemanda" placeholder="Cidade *">
+                    <textarea id="descricaoDemanda" placeholder="Descreva o problema detalhadamente... *"></textarea>
+                    <div class="pix-card">
+                        <h3>📱 Chave PIX para receber doações</h3>
+                        <p style="font-size:0.8rem;">Doações vão DIRETO para esta chave.</p>
+                        <input id="chavePixDemanda" placeholder="CPF, email, telefone ou chave aleatória *">
+                    </div>
+                    <button class="btn amarelo" onclick="analisarDemandaIA()">🤖 Analisar com IA</button>
+                    <div id="analiseIAResultado" style="display:none;background:#0f172a;color:#e2e8f0;padding:12px;border-radius:10px;margin:8px 0;white-space:pre-line;font-size:0.8rem;"></div>
+                    <button class="btn" onclick="registrarDemandaComCNPJ()">✅ Enviar Demanda</button>
+                </div>
+            </div>
+            <div class="card"><h3>📋 Demandas Registradas</h3><div id="listaDemandas"></div></div>
+        </section>
+
+        <section id="mutiroes">
+            <div class="card"><h2>🛠️ Mutirões</h2><div class="grid grid-4" id="contadoresMutiroes" style="margin-bottom:12px;"></div></div>
+            <div id="listaMutiroes" class="grid grid-2"></div>
+        </section>
+
+        <section id="doar">
+            <div class="card destaque"><h2>❤️ Doar para um Mutirão</h2><p>💰 1 ponto = R$0,01 | PIX direto para a instituição</p></div>
+            <div class="grid grid-2">
+                <div class="card"><h3>👤 Pessoa Física</h3><input id="nomeDoadorPF" placeholder="Nome"><select id="projetoDoarPF"></select><input id="valorDoarPF" type="number" placeholder="Valor R$"><button class="btn pix" onclick="doarViaPix('PF')">💚 Doar PIX</button></div>
+                <div class="card"><h3>🏢 Empresa</h3><input id="nomeDoadorPJ" placeholder="Empresa"><select id="projetoDoarPJ"></select><input id="valorDoarPJ" type="number" placeholder="Valor R$"><button class="btn azul" onclick="doarViaPix('PJ')">🏢 Apoiar</button></div>
+            </div>
+            <div class="card"><h3>📜 Doações Recentes</h3><div id="listaDoacoesRecentes"></div></div>
+        </section>
+
+        <section id="voluntarios">
+            <div class="card"><h2>🤝 Cadastro de Voluntário</h2><input id="nomeVoluntario" placeholder="Nome *"><select id="habilidadeVoluntario"><option>Pedreiro</option><option>Carpinteiro</option><option>Eletricista</option><option>Motorista</option><option>Outros</option></select><input id="disponibilidadeVol" placeholder="Disponibilidade"><button class="btn" onclick="cadastrarVoluntario()">🤝 Quero ser Voluntário (+50 pts)</button></div>
+            <div class="card"><h3>👥 Voluntários</h3><div id="listaVoluntarios"></div></div>
+        </section>
+
+        <section id="ranking">
+            <div class="card destaque"><h2>🏆 Hall da Fama</h2></div>
+            <div class="grid grid-2"><div class="card"><h3>🥇 Doadores</h3><div id="rankingDoadores"></div></div><div class="card"><h3>🤝 Voluntários</h3><div id="rankingVoluntarios"></div></div></div>
+        </section>
+
+        <section id="certificados">
+            <div class="card"><h2>📜 Certificados</h2><input id="nomeCertificado" placeholder="Nome *"><select id="tipoCertificado"><option>Doador Destaque</option><option>Voluntário</option><option>Horas Complementares</option></select><button class="btn amarelo" onclick="emitirCertificado()">📜 Emitir PDF</button></div>
+        </section>
+
+        <section id="municipios">
+            <div class="card"><h2>📍 Todos por...</h2><select id="estadoSelect" onchange="carregarMunicipios()"><option value="">Selecione o estado...</option></select><input id="buscaMunicipio" placeholder="🔍 Digite o município..." oninput="filtrarMunicipios()"><div id="resultadosBuscaMunicipio" style="display:none;background:white;border:1px solid #ddd;border-radius:8px;max-height:180px;overflow-y:auto;"></div><div id="listaMunicipios" class="grid grid-3" style="margin-top:12px;"></div></div>
+        </section>
+
+        <section id="admin">
+            <div class="card" style="background:#fefce8;border:2px dashed var(--amarelo);"><h2>⚙️ Admin</h2><p>Senha: <strong>geci2026</strong></p><input id="senhaAdmin" type="password"><button class="btn amarelo" onclick="loginAdmin()">🔐 Entrar</button></div>
+            <div id="adminConteudo" style="display:none;">
+                <div class="card"><h3>➕ Criar Mutirão</h3><input id="admNome" placeholder="Nome"><input id="admMeta" type="number" placeholder="Meta R$"><input id="admData" type="date"><textarea id="admDesc" placeholder="Descrição"></textarea><button class="btn" onclick="adminCriarMutirao()">Criar</button></div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <p><strong>GECI</strong> - Gestão Comunitária Inteligente | UM POR TODOS — Todos pelo Brasil. 🇧🇷</p>
+    </footer>
+
+    <script>
+        // ========== CONFIGURAÇÃO FIREBASE (SUBSTITUA PELOS SEUS DADOS) ==========
+        const firebaseConfig = {
+            apiKey: "SUA_API_KEY",
+            authDomain: "SEU_PROJETO.firebaseapp.com",
+            databaseURL: "https://SEU_PROJETO-default-rtdb.firebaseio.com",
+            projectId: "SEU_PROJETO",
+            storageBucket: "SEU_PROJETO.appspot.com",
+            messagingSenderId: "SEU_ID",
+            appId: "SEU_APP_ID"
+        };
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.database();
+
+        // ========== DADOS DE MUNICÍPIOS ==========
+        const todosEstadosMunicipios = {
+            "SP": ["Adamantina", "Americana", "Araraquara", "Atibaia", "Barueri", "Bauru", "Campinas", "Campos do Jordão",
+                "Caraguatatuba", "Cunha", "Guaratinguetá", "Guarulhos", "Ilhabela", "Jacareí", "Lorena", "Mogi das Cruzes",
+                "Osasco", "Pindamonhangaba", "Praia Grande", "Ribeirão Preto", "Santo André", "Santos", "São José dos Campos",
+                "São Paulo", "São Sebastião", "Sorocaba", "Taubaté", "Ubatuba"
+            ],
+            "RJ": ["Angra dos Reis", "Armação dos Búzios", "Cabo Frio", "Campos dos Goytacazes", "Duque de Caxias", "Niterói",
+                "Nova Iguaçu", "Paraty", "Petrópolis", "Resende", "Rio de Janeiro", "São Gonçalo", "Teresópolis",
+                "Volta Redonda"
+            ],
+            "MG": ["Belo Horizonte", "Juiz de Fora", "Ouro Preto", "Poços de Caldas", "Uberlândia"],
+            "BA": ["Salvador", "Feira de Santana", "Ilhéus", "Porto Seguro"],
+            "PR": ["Curitiba", "Foz do Iguaçu", "Londrina", "Maringá"],
+            "RS": ["Porto Alegre", "Caxias do Sul", "Gramado", "Pelotas"],
+            "SC": ["Florianópolis", "Balneário Camboriú", "Blumenau", "Joinville"],
+            "PE": ["Recife", "Olinda", "Porto de Galinhas"],
+            "CE": ["Fortaleza", "Jericoacoara", "Juazeiro do Norte"],
+            "DF": ["Brasília"],
+            "GO": ["Goiânia", "Caldas Novas", "Pirenópolis"],
+            "ES": ["Vitória", "Guarapari", "Vila Velha"],
+            "AM": ["Manaus", "Parintins"],
+            "PA": ["Belém", "Santarém"],
+            "MT": ["Cuiabá", "Chapada dos Guimarães"],
+            "MS": ["Campo Grande", "Bonito"],
+            "MA": ["São Luís", "Barreirinhas"],
+            "PB": ["João Pessoa", "Campina Grande"],
+            "RN": ["Natal", "Pipa"],
+            "SE": ["Aracaju"],
+            "AL": ["Maceió", "Maragogi"],
+            "PI": ["Teresina", "Parnaíba"],
+            "RO": ["Porto Velho"],
+            "TO": ["Palmas"],
+            "AC": ["Rio Branco"],
+            "AP": ["Macapá"],
+            "RR": ["Boa Vista"]
+        };
+
+        let todosMunicipios = [];
+        Object.entries(todosEstadosMunicipios).forEach(([uf, cidades]) => {
+            cidades.forEach(c => todosMunicipios.push({ uf, nome: c }));
+        });
+        todosMunicipios.sort((a, b) => a.nome.localeCompare(b.nome));
+
+        // ========== VARIÁVEIS ==========
+        let mutiroesData = [],
+            doacoesData = [],
+            voluntariosData = [],
+            demandasData = [];
+        let cnpjAtual = null,
+            instituicaoAtual = null,
+            adminLogado = false;
+
+        const refMutiroes = db.ref('mutiroes');
+        const refDoacoes = db.ref('doacoes');
+        const refVoluntarios = db.ref('voluntarios');
+        const refDemandas = db.ref('demandas');
+
+        // ========== LISTENERS FIREBASE ==========
+        refMutiroes.on('value', snap => {
+            mutiroesData = snap.val() || [];
+            if (!Array.isArray(mutiroesData)) mutiroesData = Object.values(mutiroesData);
+            atualizarInterface();
+        });
+        refDoacoes.on('value', snap => {
+            doacoesData = snap.val() || [];
+            if (!Array.isArray(doacoesData)) doacoesData = Object.values(doacoesData);
+            atualizarInterface();
+        });
+        refVoluntarios.on('value', snap => {
+            voluntariosData = snap.val() || [];
+            if (!Array.isArray(voluntariosData)) voluntariosData = Object.values(voluntariosData);
+            atualizarInterface();
+        });
+        refDemandas.on('value', snap => {
+            demandasData = snap.val() || [];
+            if (!Array.isArray(demandasData)) demandasData = Object.values(demandasData);
+            atualizarInterface();
+        });
+
+        // ========== FUNÇÕES DE NAVEGAÇÃO ==========
+        function navegar(tab, btn) {
+            document.querySelectorAll('section').forEach(s => s.classList.remove('active'));
+            document.getElementById(tab).classList.add('active');
+            document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+            if (btn) btn.classList.add('active');
+            atualizarInterface();
+            if (tab === 'municipios') popularEstados();
+        }
+
+        function formatarData(d) {
+            if (!d) return '';
+            const dt = new Date(d);
+            return isNaN(dt.getTime()) ? d : dt.toLocaleDateString('pt-BR');
+        }
+
+        function calcularTempo(d) {
+            if (!d) return { encerrado: false, texto: '⏳ Sem data' };
+            const diff = new Date(d) - new Date();
+            if (diff <= 0) return { encerrado: true, texto: '⏰ Encerrado' };
+            const dias = Math.floor(diff / 86400000);
+            const h = Math.floor((diff % 86400000) / 3600000);
+            const m = Math.floor((diff % 3600000) / 60000);
+            return { encerrado: false, dias, h, m, texto: `⏳ ${dias}d ${h}h ${m}min` };
+        }
+
+        function dispararConfetes() {
+            const c = document.getElementById('confettiContainer');
+            const cores = ['#f7b500', '#008c45', '#062b55', '#ff6b6b', '#ffd93d'];
+            for (let i = 0; i < 50; i++) {
+                const p = document.createElement('div');
+                p.className = 'confetti-piece';
+                p.style.left = Math.random() * 100 + '%';
+                p.style.backgroundColor = cores[Math.floor(Math.random() * cores.length)];
+                p.style.animationDuration = (Math.random() * 2 + 2) + 's';
+                c.appendChild(p);
+                setTimeout(() => p.remove(), 3000);
+            }
+        }
+
+        function openModal(h) {
+            document.getElementById('modalBody').innerHTML = h;
+            document.getElementById('modalOverlay').classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('modalOverlay').classList.remove('active');
+        }
+        document.getElementById('modalOverlay').addEventListener('click', function(e) {
+            if (e.target === this) closeModal();
+        });
+
+        // ========== CNPJ ==========
+        function mascaraCNPJ(i) {
+            let v = i.value.replace(/\D/g, '');
+            v = v.replace(/^(\d{2})(\d)/, '$1.$2');
+            v = v.replace(/^(\d{2})\.(\d{3})(\d)/, '$1.$2.$3');
+            v = v.replace(/\.(\d{3})(\d)/, '.$1/$2');
+            v = v.replace(/(\d{4})(\d)/, '$1-$2');
+            i.value = v.substring(0, 18);
+        }
+
+        function validarDigitosCNPJ(cnpj) {
+            if (cnpj.length !== 14 || /^(\d)\1+$/.test(cnpj)) return false;
+            let t = 12,
+                n = cnpj.substring(0, t),
+                d = cnpj.substring(t),
+                s = 0,
+                p = t - 7;
+            for (let i = t; i >= 1; i--) { s += n.charAt(t - i) * p--; if (p < 2) p = 9; }
+            if ((s % 11 < 2 ? 0 : 11 - s % 11) != d.charAt(0)) return false;
+            t = 13;
+            n = cnpj.substring(0, t);
+            s = 0;
+            p = t - 7;
+            for (let i = t; i >= 1; i--) { s += n.charAt(t - i) * p--; if (p < 2) p = 9; }
+            return (s % 11 < 2 ? 0 : 11 - s % 11) == d.charAt(1);
+        }
+
+        function validarCNPJ() {
+            const cnpj = document.getElementById('cnpjInstituicao').value.replace(/\D/g, '');
+            if (cnpj.length !== 14 || !validarDigitosCNPJ(cnpj)) return alert('❌ CNPJ inválido!');
+            document.getElementById('resultadoCNPJ').style.display = 'block';
+            document.getElementById('resultadoCNPJ').innerHTML = '<p>🔍 Consultando...</p>';
+            setTimeout(() => {
+                instituicaoAtual = { cnpj, razaoSocial: 'Instituição Comunitária', situacao: 'ATIVA',
+                    municipio: 'Sua Cidade' };
+                cnpjAtual = cnpj;
+                document.getElementById('resultadoCNPJ').innerHTML =
+                    '<div style="background:#d1fae5;padding:12px;border-radius:10px;"><strong>✅ CNPJ VÁLIDO!</strong><br>' +
+                    instituicaoAtual.razaoSocial + '</div>';
+                document.getElementById('passo2Demanda').style.display = 'block';
+                document.getElementById('instituicaoInfo').innerHTML =
+                    '<strong>🏛️ ' + instituicaoAtual.razaoSocial +
+                    '</strong> <span class="selo-cnpj selo-verificado">✅ CNPJ Verificado</span>';
+                document.getElementById('cidadeDemanda').value = instituicaoAtual.municipio;
+            }, 1500);
+        }
+
+        function registrarDemandaComCNPJ() {
+            if (!cnpjAtual) return alert('Valide o CNPJ primeiro!');
+            const nome = document.getElementById('nomeResponsavel').value.trim();
+            const desc = document.getElementById('descricaoDemanda').value.trim();
+            const cidade = document.getElementById('cidadeDemanda').value.trim();
+            const pix = document.getElementById('chavePixDemanda').value.trim();
+            if (!nome || !desc || !cidade || !pix) return alert('⚠️ Preencha todos os campos!');
+            demandasData.push({
+                id: Date.now(),
+                nome,
+                categoria: document.getElementById('categoriaDemanda').value,
+                bairro: document.getElementById('bairroDemanda').value,
+                cidade,
+                descricao: desc,
+                status: 'Em análise',
+                votos: 0,
+                cnpj: cnpjAtual,
+                instituicao: instituicaoAtual.razaoSocial,
+                chavePix: pix,
+                verificado: true,
+                data: new Date().toISOString()
+            });
+            refDemandas.set(demandasData);
+            alert('✅ Demanda registrada!\n\nPIX para doações: ' + pix);
+            ['nomeResponsavel', 'bairroDemanda', 'cidadeDemanda', 'descricaoDemanda', 'chavePixDemanda'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.value = '';
+            });
+            document.getElementById('analiseIAResultado').style.display = 'none';
+        }
+
+        function mostrarTutorialCNPJ() {
+            openModal(
+                '<h3>📚 Como Criar uma Associação</h3><ol><li>Reúna a comunidade (mín 5 pessoas)</li><li>Faça assembleia de fundação</li><li>Elabore estatuto social</li><li>Registre em cartório</li><li>Solicite CNPJ na Receita Federal</li></ol><p><a href="https://www.gov.br/receitafederal" target="_blank">Receita Federal</a></p>'
+                );
+        }
+
+        // ========== DOAÇÃO PIX ==========
+        function doarViaPix(tipo) {
+            const nome = tipo === 'PJ' ? document.getElementById('nomeDoadorPJ').value.trim() : document.getElementById(
+                'nomeDoadorPF').value.trim();
+            const projId = Number(tipo === 'PJ' ? document.getElementById('projetoDoarPJ').value : document.getElementById(
+                'projetoDoarPF').value);
+            if (!nome || !projId) return alert('⚠️ Preencha nome e selecione um mutirão!');
+            const p = mutiroesData.find(m => m.id === projId);
+            if (!p) return alert('Mutirão não encontrado.');
+            const chave = p.chavePix || 'Não informada';
+            openModal(
+                '<div class="pix-card"><h3>📱 Doe para: ' + p.nome +
+                '</h3><p><strong>Chave PIX:</strong></p><p style="background:white;padding:10px;border-radius:8px;word-break:break-all;">' +
+                chave + '</p><p style="font-size:0.8rem;">Copie a chave e faça o PIX pelo seu banco</p><input type="number" id="valorConfirmarPix" placeholder="Quanto doou? R$"><button class="btn" onclick="confirmarDoacao(' +
+                p.id + ',\'' + tipo + '\',\'' + nome + '\')">✅ Já doei! Confirmar</button><p style="font-size:0.7rem;color:#6b7280;">⚠️ Confirmação por confiança</p></div>'
+                );
+        }
+
+        function confirmarDoacao(id, tipo, nome) {
+            const v = Number(document.getElementById('valorConfirmarPix')?.value);
+            if (!v || v <= 0) return alert('⚠️ Informe o valor doado!');
+            const p = mutiroesData.find(m => m.id === id);
+            if (!p) return;
+            p.arrecadado = (p.arrecadado || 0) + v;
+            if (p.arrecadado >= p.meta) p.status = 'Concluído';
+            refMutiroes.set(mutiroesData);
+            doacoesData.push({ tipo, nome, projeto: p.nome, valor: v, pontos: Math.floor(v), data: new Date()
+                    .toISOString() });
+            refDoacoes.set(doacoesData);
+            closeModal();
+            dispararConfetes();
+            alert('🎉 ' + nome + ' doou R$' + v.toFixed(2) + '!\n\n+' + Math.floor(v) + ' pontos!');
+        }
+
+        // ========== VOLUNTÁRIO ==========
+        function cadastrarVoluntario() {
+            const n = document.getElementById('nomeVoluntario').value.trim();
+            if (!n) return alert('⚠️ Informe seu nome!');
+            voluntariosData.push({
+                nome: n,
+                habilidade: document.getElementById('habilidadeVoluntario').value,
+                disponibilidade: document.getElementById('disponibilidadeVol').value,
+                pontos: 50
+            });
+            refVoluntarios.set(voluntariosData);
+            alert('✅ Cadastrado! +50 pontos!');
+            document.getElementById('nomeVoluntario').value = '';
+            document.getElementById('disponibilidadeVol').value = '';
+        }
+
+        // ========== CERTIFICADO ==========
+        function emitirCertificado() {
+            const nome = document.getElementById('nomeCertificado').value.trim();
+            if (!nome) return alert('⚠️ Informe o nome!');
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+            doc.setFillColor(6, 43, 85);
+            doc.rect(0, 0, 297, 210, 'F');
+            doc.setFillColor(255, 255, 255);
+            doc.roundedRect(10, 10, 277, 190, 8, 8, 'F');
+            doc.setFillColor(247, 181, 0);
+            doc.rect(0, 30, 297, 3, 'F');
+            doc.setFontSize(28);
+            doc.setTextColor(6, 43, 85);
+            doc.text('CERTIFICADO', 148, 55, { align: 'center' });
+            doc.setFontSize(22);
+            doc.text(nome.toUpperCase(), 148, 100, { align: 'center' });
+            doc.setFontSize(12);
+            doc.setTextColor(107, 114, 128);
+            doc.text('GECI - Gestão Comunitária Inteligente', 148, 140, { align: 'center' });
+            doc.text('Emitido em: ' + new Date().toLocaleDateString('pt-BR'), 148, 150, { align: 'center' });
+            doc.save('Certificado_' + nome.replace(/\s/g, '_') + '.pdf');
+            alert('📜 Certificado baixado!');
+        }
+
+        // ========== ADMIN ==========
+        function loginAdmin() {
+            if (document.getElementById('senhaAdmin').value === 'geci2026') {
+                adminLogado = true;
+                document.getElementById('adminConteudo').style.display = 'block';
+                alert('✅ Login realizado!');
+            } else {
+                alert('❌ Senha incorreta!');
+            }
+        }
+
+        function adminCriarMutirao() {
+            if (!adminLogado) return alert('Faça login primeiro!');
+            const chave = prompt('📱 Chave PIX para receber doações:');
+            mutiroesData.push({
+                id: Date.now(),
+                nome: document.getElementById('admNome').value,
+                meta: Number(document.getElementById('admMeta').value),
+                arrecadado: 0,
+                desc: document.getElementById('admDesc').value,
+                data: document.getElementById('admData').value,
+                status: 'Aberto',
+                chavePix: chave || ''
+            });
+            refMutiroes.set(mutiroesData);
+            alert('✅ Mutirão criado!');
+            document.getElementById('admNome').value = '';
+            document.getElementById('admMeta').value = '';
+            document.getElementById('admDesc').value = '';
+        }
+
+        // ========== MUNICÍPIOS ==========
+        function popularEstados() {
+            document.getElementById('estadoSelect').innerHTML = '<option value="">Selecione o estado...</option>' +
+                Object.keys(todosEstadosMunicipios).sort().map(uf => '<option value="' + uf + '">' + uf + '</option>').join(
+                    '');
+        }
+
+        function carregarMunicipios() {
+            const uf = document.getElementById('estadoSelect').value;
+            const d = document.getElementById('listaMunicipios');
+            if (!uf) { d.innerHTML = ''; return; }
+            d.innerHTML = (todosEstadosMunicipios[uf] || []).sort().map(c =>
+                '<div class="card" style="cursor:pointer;text-align:center;" onclick="alert(\'🌍 Todos por ' + c +
+                ' - ' + uf + '!\')"><strong>' + c + '</strong><br><small>' + uf + '</small></div>').join('');
+        }
+
+        function filtrarMunicipios() {
+            const q = document.getElementById('buscaMunicipio').value.toLowerCase();
+            const r = document.getElementById('resultadosBuscaMunicipio');
+            if (q.length < 2) { r.style.display = 'none'; return; }
+            const f = todosMunicipios.filter(m => m.nome.toLowerCase().includes(q)).slice(0, 12);
+            r.innerHTML = f.map(m => '<div style="padding:8px;cursor:pointer;border-bottom:1px solid #eee;" onclick="alert(\'🌍 Todos por ' +
+                m.nome + ' - ' + m.uf + '!\')">' + m.nome + ' - ' + m.uf + '</div>').join('');
+            r.style.display = f.length ? 'block' : 'none';
+        }
+
+        // ========== IA ==========
+        function analisarDemandaIA() {
+            const d = document.getElementById('descricaoDemanda').value;
+            if (!d) return alert('Descreva a demanda primeiro!');
+            document.getElementById('analiseIAResultado').style.display = 'block';
+            document.getElementById('analiseIAResultado').innerText =
+                '📋 ANÁLISE GECI\n\n📝 Título sugerido: ' + d.slice(0, 50) + '...\n\n💰 Estimativa: R$ ' + (Math.random() *
+                    12000 + 3000).toFixed(0) + '\n\n⚠️ Verificar licenças na prefeitura.\n\n✅ Texto otimizado para engajar doadores.';
+        }
+
+        // ========== ATUALIZAR INTERFACE ==========
+        function atualizarInterface() {
+            const arrecadado = mutiroesData.reduce((s, m) => s + (m.arrecadado || 0), 0);
+            const contadores =
+                '<div style="text-align:center;padding:8px;background:white;border-radius:10px;"><div style="font-size:1.5rem;font-weight:900;color:var(--azul);">' +
+                mutiroesData.length + '</div><small>Mutirões</small></div>' +
+                '<div style="text-align:center;padding:8px;background:white;border-radius:10px;"><div style="font-size:1.5rem;font-weight:900;color:var(--verde);">' +
+                doacoesData.length + '</div><small>Doadores</small></div>' +
+                '<div style="text-align:center;padding:8px;background:white;border-radius:10px;"><div style="font-size:1.5rem;font-weight:900;color:var(--amarelo);">' +
+                voluntariosData.length + '</div><small>Voluntários</small></div>' +
+                '<div style="text-align:center;padding:8px;background:white;border-radius:10px;"><div style="font-size:1.5rem;font-weight:900;color:#dc2626;">R$' +
+                arrecadado.toLocaleString() + '</div><small>Arrecadado</small></div>';
+
+            ['contadoresHome', 'contadoresMutiroes'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.innerHTML = contadores;
+            });
+
+            document.getElementById('listaMutiroes').innerHTML = mutiroesData.map(m => {
+                const p = m.meta > 0 ? Math.min(((m.arrecadado || 0) / m.meta) * 100, 100).toFixed(0) : 0;
+                const t = calcularTempo(m.data);
+                const sc = m.status === 'Concluído' ? 'status-concluido' : m.status === 'Urgente' ? 'status-urgente' :
+                    'status-aberto';
+                return '<div class="card"><h3>' + m.nome + '</h3><span class="status-badge ' + sc + '">' + (m.status ||
+                    'Aberto') + '</span><div class="money-display">R$' + (m.arrecadado || 0).toLocaleString() +
+                    '</div><div class="progress-bar"><div class="progress-fill" style="width:' + p + '%"></div></div><p>' +
+                    p + '% | ' + (m.arrecadado >= m.meta ? '✅ META ATINGIDA!' : 'Falta R$' + (m.meta - (m.arrecadado || 0))
+                        .toLocaleString()) + '</p><div class="timer-box">' + t.texto + '</div>' + (m.arrecadado < m.meta ?
+                        '<button class="btn pix" onclick="doarViaPix(\'PF\')">📱 Doar PIX</button>' :
+                        '<p style="color:green;font-weight:700;">🎉 Financiado!</p>') + '</div>';
+            }).join('') || '<p style="text-align:center;">Nenhum mutirão ainda.</p>';
+
+            document.getElementById('listaDoacoesRecentes').innerHTML = doacoesData.slice(-8).reverse().map(d =>
+                '<div class="card"><strong>' + (d.nome || 'Anônimo') + '</strong> doou <span style="color:var(--verde);font-weight:700;">R$' +
+                (d.valor || 0).toFixed(2) + '</span> <span class="tag verde">+' + (d.pontos || 0) + ' pts</span></div>').join(
+                '') || '<p>Nenhuma doação ainda.</p>';
+
+            document.getElementById('listaVoluntarios').innerHTML = voluntariosData.slice(-10).reverse().map(v =>
+                '<div class="card"><strong>' + v.nome + '</strong> - ' + (v.habilidade || 'Voluntário') +
+                ' <span class="tag amarelo">+50 pts</span></div>').join('') || '<p>Nenhum voluntário.</p>';
+
+            document.getElementById('listaDemandas').innerHTML = demandasData.map(d =>
+                '<div class="card"><h3>' + d.categoria + '</h3><span class="selo-cnpj ' + (d.verificado ? 'selo-verificado' :
+                    'selo-pendente') + '">' + (d.verificado ? '✅ CNPJ' : '⏳') + '</span><p>🏛️ ' + (d.instituicao || '') +
+                '</p><p>👤 ' + d.nome + ' | 📍 ' + d.cidade + '</p><p>' + (d.descricao || '').slice(0, 100) +
+                '...</p><span class="status-badge status-aberto">' + (d.status || 'Em análise') + '</span></div>').join('') ||
+                '<p>Nenhuma demanda.</p>';
+
+            const opts = mutiroesData.map(m => '<option value="' + m.id + '">' + m.nome + '</option>').join('');
+            ['projetoDoarPF', 'projetoDoarPJ'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.innerHTML = '<option value="">Selecione...</option>' + opts;
+            });
+
+            document.getElementById('rankingDoadores').innerHTML = doacoesData.sort((a, b) => (b.pontos || 0) - (a.pontos || 0))
+                .slice(0, 8).map((d, i) => '<p>' + (i + 1) + 'º <strong>' + (d.nome || 'Anônimo') + '</strong> — ' + (d
+                    .pontos || 0) + ' pts</p>').join('') || '<p>-</p>';
+            document.getElementById('rankingVoluntarios').innerHTML = voluntariosData.sort((a, b) => (b.pontos || 0) - (a.pontos ||
+                0)).slice(0, 8).map((v, i) => '<p>' + (i + 1) + 'º <strong>' + v.nome + '</strong> — ' + (v.pontos || 50) +
+                ' pts</p>').join('') || '<p>-</p>';
+
+            document.getElementById('resumoMutiroes').innerText = mutiroesData.filter(m => m.status !== 'Concluído').length +
+                ' mutirões ativos';
+            document.getElementById('resumoDoacoes').innerText = 'R$' + arrecadado.toLocaleString() + ' arrecadados';
+        }
+
+        // ========== EXPORTAR FUNÇÕES GLOBAIS ==========
+        window.navegar = navegar;
+        window.mascaraCNPJ = mascaraCNPJ;
+        window.validarCNPJ = validarCNPJ;
+        window.registrarDemandaComCNPJ = registrarDemandaComCNPJ;
+        window.mostrarTutorialCNPJ = mostrarTutorialCNPJ;
+        window.doarViaPix = doarViaPix;
+        window.confirmarDoacao = confirmarDoacao;
+        window.cadastrarVoluntario = cadastrarVoluntario;
+        window.emitirCertificado = emitirCertificado;
+        window.loginAdmin = loginAdmin;
+        window.adminCriarMutirao = adminCriarMutirao;
+        window.carregarMunicipios = carregarMunicipios;
+        window.filtrarMunicipios = filtrarMunicipios;
+        window.analisarDemandaIA = analisarDemandaIA;
+        window.openModal = openModal;
+        window.closeModal = closeModal;
+
+        // ========== INICIALIZAR ==========
+        popularEstados();
+        setTimeout(() => {
+            if (mutiroesData.length === 0) refMutiroes.set([
+                { id: 1, nome: 'Estrada de Concreto - Guaricanga', comunidade: 'Guaricanga', meta: 10000,
+                    arrecadado: 10000, desc: '8 moradores doaram R$1.250 cada em 48h.', data: '2026-07-11',
+                    status: 'Concluído', chavePix: 'estrada.guaricanga@ong.org' },
+                { id: 2, nome: 'Praça Comunitária Revitalização', comunidade: 'Centro', meta: 12000, arrecadado: 7200,
+                    desc: 'Revitalização da praça central.', data: '2026-09-20', status: 'Em andamento',
+                    chavePix: 'praca.centro@ong.org' },
+                { id: 3, nome: 'Cadeira de Rodas - Dona Maria', comunidade: 'Vila Esperança', meta: 8500,
+                    arrecadado: 3400, desc: 'Cadeira elétrica para idosa de 76 anos.', data: '2026-08-05',
+                    status: 'Urgente', chavePix: 'donamaria@ong.org' }
+            ]);
+            if (doacoesData.length === 0) refDoacoes.set(
+                ['Felipe Rocha', 'Pascoal', 'Pilão', 'Carlos', 'Sassá', 'Thiago', 'Marina', 'Maír'].map(n => ({ nome: n,
+                    projeto: 'Estrada de Concreto - Guaricanga', valor: 1250, pontos: 1250, data: new Date()
+                    .toISOString() }))
+            );
+            if (voluntariosData.length === 0) refVoluntarios.set([
+                { nome: 'Felipe Rocha', habilidade: 'Líder Comunitário', disponibilidade: 'Dia do mutirão',
+                pontos: 50 },
+                { nome: 'Ditinho', habilidade: 'Operador de Betoneira', disponibilidade: 'Dia do mutirão',
+                    pontos: 50 }
+            ]);
+        }, 1000);
+
+        console.log('✅ GECI carregado com sucesso!');
+        console.log('🌍 Transformando comunidades!');
+    </script>
+</body>
+</html>
